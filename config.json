@@ -1,0 +1,16 @@
+{
+    "api_key": "wAFXJSsR4BrBRlDM0ZZ1RHfLbcYHFT82E4nXUAP7Nhw9J8AM7kTUa55lMTBsvgMC",
+    "api_secret": "8La0O7l9j0OVPJH7mqExA2wh0EZF5A4Rp8dh3WyBLCqjLVgEJkoeK2pU0mAxSSjc",
+    "symbol": "BTCUSDT",
+    "testnet": true,
+    "port": 3000,
+    "daily_target": 5.0,
+    "daily_loss_limit": -3.0,
+    "trade_amount_usdt": 15,
+    "grid_levels": 4,
+    "grid_spacing_pct": 0.15,
+    "max_open_orders": 8,
+    "cycle_seconds": 30,
+    "max_balance_pct": 30,
+    "max_drawdown_pct": 2.0
+}
