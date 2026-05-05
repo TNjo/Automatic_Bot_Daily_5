@@ -44,8 +44,13 @@ def api_req(method,path,params=None,signed=False,cfg=None):
     conn=http.client.HTTPSConnection(host,context=ssl.create_default_context(),timeout=15)
     try:
         conn.request(method,url,headers=headers); r=conn.getresponse(); b=r.read().decode()
-        return json.loads(b) if r.status<400 and b else None
-    except: return None
+        if r.status>=400:
+            print(f"  ✗ API {method} {host}{path} → HTTP {r.status}: {b[:300]}")
+            return None
+        return json.loads(b) if b else None
+    except Exception as e:
+        print(f"  ✗ API {method} {host}{path} → {type(e).__name__}: {e}")
+        return None
     finally: conn.close()
 
 def lj(p,d=None):
@@ -410,15 +415,18 @@ def main():
   ║   Stop:       Ctrl+C                                 ║
   ╚══════════════════════════════════════════════════════╝""")
     print(f"\n  Connecting...")
-    px=get_price(cfg)
-    if px: print(f"  ✓ {cfg['symbol']} = ${px:,.2f}")
-    else: print(f"  ✗ Failed! Check config.json"); sys.exit(1)
+    px=None; attempt=0
+    while px is None:
+        attempt+=1; px=get_price(cfg)
+        if px: print(f"  ✓ {cfg['symbol']} = ${px:,.2f}"); break
+        print(f"  ✗ Price fetch failed (attempt {attempt}). Retrying in 30s...")
+        time.sleep(30)
     bl=get_balance(cfg)
     if bl:
         print(f"  ✓ Account OK")
         for a,b in bl.items():
             if b["total"]>0.0001: print(f"    {a}: {b['total']:.6f}")
-    else: print(f"  ✗ Account error"); sys.exit(1)
+    else: print(f"  ⚠ Account fetch failed — bot will keep retrying in background loop")
     fetch_exchange_filters(cfg)
     threading.Thread(target=bot_loop,args=(cfg,),daemon=True).start()
     print(f"\n  🤖 Bot running every {cfg.get('cycle_seconds',30)}s")
